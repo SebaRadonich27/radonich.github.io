@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferretería Radonich - Préstamo de Herramientas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(to right, #f0f2f5, #ffffff);
+            margin: 0;
+            padding: 0;
+            color: #2c3e50;
+        }
+        header {
+            background-color: #34495e;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        #perfilMenu {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            background: #2c3e50;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: none;
+        }
+        #cerrarSesionBtn {
+            display: none;
+            position: absolute;
+            right: 20px;
+            top: 60px;
+            background: #e74c3c;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #adminPanel {
+            display: none;
+            margin: 20px auto;
+            background: #e8f0fe;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+        }
+        #adminPanel button, #adminPanel input {
+            background-color: #27ae60;
+            color: white;
+            margin: 5px;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #adminPanel input {
+            background-color: white;
+            color: black;
+            width: calc(100% - 20px);
+        }
+        .herramientaItem img {
+            max-width: 100px;
+            display: block;
+            margin-top: 5px;
+        }
+        main {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .herramienta {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 5px solid #2980b9;
+            background-color: #ecf0f1;
+            border-radius: 6px;
+        }
+        input, button, textarea {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 6px;
+            border: 1px solid #bdc3c7;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        section {
+            margin-bottom: 30px;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #34495e;
+            color: white;
+            font-size: 0.9em;
+            margin-top: 40px;
+        }
+        a {
+            color: #ecf0f1;
+            text-decoration: underline;
+        }
+        #login, #register {
+            display: none;
+            margin-bottom: 20px;
+        }
+        #listaHerramientasContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .herramientaItem {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+        #auth button {
+            width: auto;
+            padding: 10px 20px;
+        }
+        .opcion-btn {
+            background-color: #e67e22;
+            margin-top: 10px;
+            width: auto;
+            padding: 8px 16px;
+        }
+        .opcion-btn:hover {
+            background-color: #d35400;
+        }
+        .opciones-menu {
+            display: none;
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+            flex-direction: column;
+            gap: 5px;
+            padding: 5px;
+        }
+        .opciones-menu button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        .estado-disponible {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Ferretería Radonich</h1>
+        <div id="perfilMenu" onclick="togglePerfil()">Perfil</div>
+        <div id="cerrarSesionBtn" onclick="logout()">Cerrar sesión</div>
+    </header>
+    <main>
+        <section id="auth">
+            <button onclick="toggleLogin()">Iniciar sesión</button>
+            <button onclick="toggleRegister()">Registrarse</button>
+            <p id="usuarioBienvenida"></p>
+            <div id="login">
+                <h3>Iniciar sesión</h3>
+                <input type="text" id="loginUsuario" placeholder="Nombre de usuario o correo electrónico">
+                <input type="password" id="loginContraseña" placeholder="Contraseña">
+                <button onclick="iniciarSesion()">Entrar</button>
+            </div>
+            <div id="register">
+                <h3>Registro</h3>
+                <input type="text" id="registroUsuario" placeholder="Nombre de usuario">
+                <input type="email" id="registroCorreo" placeholder="Correo electrónico">
+                <input type="password" id="registroContraseña" placeholder="Contraseña">
+                <input type="password" id="registroConfirmar" placeholder="Confirmar contraseña">
+                <button onclick="registrarse()">Registrarse</button>
+                <p id="registroExito" style="color:green; display:none;">✔ Usuario registrado exitosamente</p>
+            </div>
+        </section>
+        
+        <section id="adminPanel">
+            <h3>Panel de Administrador</h3>
+            <input type="text" id="nuevaHerramienta" placeholder="Nombre de la herramienta">
+            <input type="text" id="funcionHerramienta" placeholder="Función">
+            <input type="number" id="precioHerramienta" placeholder="Precio">
+            <input type="text" id="imagenHerramienta" placeholder="URL de imagen">
+            <button onclick="agregarHerramienta()">Agregar Herramienta</button>
+            <button onclick="verUsuariosRegistrados()">Ver Usuarios Registrados</button>
+            <ul id="listaUsuarios"></ul>
+        </section>
+        
+        <section>
+            <h2>Lista de Herramientas</h2>
+            <div id="listaHerramientasContainer"></div>
+        </section>
+    </main>
+    
+    <footer>
+        <p>Proyecto desarrollado por <strong>Sebastián Radonich</strong></p>
+        <p>Carrera: Técnico Nivel Superior en Informática – IACC</p>
+        <p>Correo: <a href="mailto:sebastianradonich@gmail.com">sebastianradonich@gmail.com</a></p>
+        <p>Teléfono: +56 9 9612 5283</p>
+        <p>Facebook: <a href="https://www.facebook.com/profile.php?id=100063838558187" target="_blank">Presta Herramienta Radonich</a></p>
+        <p>Dirección: Avenida Arturo Prat 66, Coltauco</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarHerramientas();
+        });
+
+        function registrarse() {
+            const usuario = document.getElementById('registroUsuario').value;
+            const correo = document.getElementById('registroCorreo').value;
+            const contraseña = document.getElementById('registroContraseña').value;
+            const confirmar = document.getElementById('registroConfirmar').value;
+            const registroExito = document.getElementById('registroExito');
+
+            if (contraseña !== confirmar) {
+                alert('Las contraseñas no coinciden.');
+                return;
+            }
+
+            if (usuario === '' || correo === '' || contraseña === '') {
+                alert('Por favor, completa todos los campos.');
+                return;
+            }
+
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            const existeUsuario = usuarios.find(u => u.usuario === usuario || u.correo === correo);
+
+            if (existeUsuario) {
+                alert('El nombre de usuario o correo electrónico ya está en uso.');
+                return;
+            }
+
+            const nuevoUsuario = {
+                usuario,
+                correo,
+                contraseña
+            };
+
+            usuarios.push(nuevoUsuario);
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+            registroExito.style.display = 'block';
+            document.getElementById('registroUsuario').value = '';
+            document.getElementById('registroCorreo').value = '';
+            document.getElementById('registroContraseña').value = '';
+            document.getElementById('registroConfirmar').value = '';
+        }
+
+        function logout() {
+            const bienvenida = document.getElementById('usuarioBienvenida');
+            const perfilMenu = document.getElementById('perfilMenu');
+            const cerrarSesionBtn = document.getElementById('cerrarSesionBtn');
+            const adminPanel = document.getElementById('adminPanel');
+            const authSection = document.getElementById('auth');
+            
+            bienvenida.textContent = '';
+            perfilMenu.style.display = 'none';
+            cerrarSesionBtn.style.display = 'none';
+            adminPanel.style.display = 'none';
+            authSection.style.display = 'block';
+            
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('register').style.display = 'none';
+        }
+
+        function agregarHerramienta() {
+            const nombre = document.getElementById('nuevaHerramienta').value;
+            const funcion = document.getElementById('funcionHerramienta').value;
+            const precio = document.getElementById('precioHerramienta').value;
+            const imagen = document.getElementById('imagenHerramienta').value;
+
+            if (nombre === '' || funcion === '' || precio === '' || imagen === '') {
+                alert('Por favor, completa todos los campos para la herramienta.');
+                return;
+            }
+
+            const herramientas = JSON.parse(localStorage.getItem('herramientas')) || [];
+            const nuevaHerramienta = {
+                id: Date.now(),
+                nombre,
+                funcion,
+                precio: parseFloat(precio),
+                imagen,
+                estado: "Disponible"
+            };
+
+            herramientas.push(nuevaHerramienta);
+            localStorage.setItem('herramientas', JSON.stringify(herramientas));
+            
+            document.getElementById('nuevaHerramienta').value = '';
+            document.getElementById('funcionHerramienta').value = '';
+            document.getElementById('precioHerramienta').value = '';
+            document.getElementById('imagenHerramienta').value = '';
+
+            cargarHerramientas();
+        }
+
+        function cargarHerramientas() {
+            const herramientas = JSON.parse(localStorage.getItem('herramientas')) || [];
+            const listaHerramientasContainer = document.getElementById('listaHerramientasContainer');
+            listaHerramientasContainer.innerHTML = '';
+
+            herramientas.forEach(herramienta => {
+                const herramientaItem = document.createElement('div');
+                herramientaItem.className = 'herramientaItem';
+                herramientaItem.innerHTML = `
+                    <h4>${herramienta.nombre}</h4>
+                    <p>Función: ${herramienta.funcion}</p>
+                    <p>Precio: $${herramienta.precio} por día</p>
+                    <img src="${herramienta.imagen}" alt="${herramienta.nombre}">
+                    <p>Estado: <span class="estado-disponible">${herramienta.estado}</span></p>
+                    <button class="opcion-btn" onclick="mostrarOpciones('${herramienta.id}')">Elegir opción</button>
+                    <div id="opciones-${herramienta.id}" class="opciones-menu">
+                        <button onclick="comprarHerramienta('${herramienta.id}', '${herramienta.nombre}')">Comprar</button>
+                        <button onclick="prestarHerramienta('${herramienta.id}', '${herramienta.nombre}')">Prestar</button>
+                    </div>
+                `;
+                listaHerramientasContainer.appendChild(herramientaItem);
+            });
+        }
+
+        function mostrarOpciones(id) {
+            const menuOpciones = document.getElementById(`opciones-${id}`);
+            if (menuOpciones) {
+                menuOpciones.style.display = menuOpciones.style.display === 'flex' ? 'none' : 'flex';
+            }
+        }
+
+        function comprarHerramienta(id, nombre) {
+            alert(`Has comprado la herramienta: ${nombre}. ¡Gracias por tu compra!`);
+            ocultarOpciones(id);
+        }
+
+        function prestarHerramienta(id, nombre) {
+            alert(`Has solicitado el préstamo de la herramienta: ${nombre}. Te contactaremos pronto.`);
+            ocultarOpciones(id);
+        }
+
+        function ocultarOpciones(id) {
+            const menuOpciones = document.getElementById(`opciones-${id}`);
+            if (menuOpciones) {
+                menuOpciones.style.display = 'none';
+            }
+        }
+
+        function verUsuariosRegistrados() {
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            const listaUsuarios = document.getElementById('listaUsuarios');
+            listaUsuarios.innerHTML = '';
+
+            if (usuarios.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = 'No hay usuarios registrados.';
+                listaUsuarios.appendChild(li);
+                return;
+            }
+
+            usuarios.forEach(usuario => {
+                const li = document.createElement('li');
+                li.textContent = `Usuario: ${usuario.usuario}, Correo: ${usuario.correo}`;
+                listaUsuarios.appendChild(li);
+            });
+        }
+
+        function toggleLogin() {
+            const login = document.getElementById('login');
+            const register = document.getElementById('register');
+            const authSection = document.getElementById('auth');
+            
+            login.style.display = login.style.display === 'none' ? 'block' : 'none';
+            register.style.display = 'none';
+        }
+
+        function toggleRegister() {
+            const login = document.getElementById('login');
+            const register = document.getElementById('register');
+            const authSection = document.getElementById('auth');
+            
+            register.style.display = register.style.display === 'none' ? 'block' : 'none';
+            login.style.display = 'none';
+        }
+
+        function togglePerfil() {
+            const cerrarSesionBtn = document.getElementById('cerrarSesionBtn');
+            cerrarSesionBtn.style.display = cerrarSesionBtn.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function iniciarSesion() {
+            const usuario = document.getElementById('loginUsuario').value;
+            const contraseña = document.getElementById('loginContraseña').value;
+            const bienvenida = document.getElementById('usuarioBienvenida');
+            const perfilMenu = document.getElementById('perfilMenu');
+            const adminPanel = document.getElementById('adminPanel');
+            const authSection = document.getElementById('auth');
+
+            if (usuario === 'admin' && contraseña === 'admin') {
+                bienvenida.textContent = 'Bienvenido Administrador';
+                perfilMenu.style.display = 'block';
+                adminPanel.style.display = 'block';
+                authSection.style.display = 'none';
+                
+                document.getElementById('login').style.display = 'none';
+                return;
+            }
+
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            const user = usuarios.find(u => (u.usuario === usuario || u.correo === usuario) && u.contraseña === contraseña);
+            
+            if (user) {
+                bienvenida.textContent = `Bienvenido, ${user.usuario}`;
+                perfilMenu.style.display = 'block';
+                adminPanel.style.display = 'none';
+                authSection.style.display = 'none';
+                
+                document.getElementById('login').style.display = 'none';
+            } else {
+                alert('Usuario o contraseña incorrectos.');
+            }
+        }
+    </script>
+</body>
+</html>
